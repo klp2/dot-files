@@ -5,6 +5,8 @@
 #   start-dev codex 1619      # same, with the main checkout also writable
 #   start-dev claude-b        # in the main checkout
 #   start-dev claude 1619 'Check the status of issue #1619.'   # opening prompt
+#   start-dev claude-b --model fable --effort high 1619
+#   start-dev codex --model astral --effort xhigh 1619
 #
 # Machine-local on purpose (#1619). The launchers it execs live outside the
 # repository too, and the repository half — scripts/new-worktree.sh — is what
@@ -29,8 +31,10 @@ set -uo pipefail
 gaem="${GAEM_MAIN_CHECKOUT:-$HOME/code/cc/games/gaem}"
 
 usage() {
-  printf 'usage: %s <launcher> [issue-number [prompt]]\n' "${0##*/}" >&2
+  printf 'usage: %s <launcher> [--model MODEL] [--effort LEVEL] [issue-number [prompt]]\n' "${0##*/}" >&2
   printf '  launcher      codex, claude, claude-a or claude-b\n' >&2
+  printf '  --model       Claude alias (e.g. fable, opus), Codex alias (astra, astral, sol), or a full model ID\n' >&2
+  printf '  --effort      effort level supported by the selected model\n' >&2
   printf '  issue-number  root the session in that issue'"'"'s worktree\n' >&2
   printf '  prompt        the session'"'"'s opening message\n' >&2
   printf '  GAEM_MAIN_CHECKOUT overrides %s\n' "$gaem" >&2
@@ -54,9 +58,54 @@ command -v "$launcher" >/dev/null 2>&1 || die "no such launcher on PATH: $launch
 
 [ -d "$gaem" ] || die "no checkout at $gaem — set GAEM_MAIN_CHECKOUT"
 
+model=
+effort=
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --model | --effort)
+      [[ -n ${2:-} && $2 != -* ]] || die "$1 requires a value"
+      if [ "$1" = --model ]; then
+        model=$2
+      else
+        effort=$2
+      fi
+      shift 2
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+launch_args=()
+if [ "$launcher" = codex ]; then
+  case "$model" in
+    astra | astral | sol)
+      family=$model
+      [ "$family" != astral ] || family=astra
+      command -v jq >/dev/null 2>&1 || die "jq is required for Codex model aliases"
+      model="$(cd "$gaem" && "$launcher" debug models | jq -er --arg family "$family" '
+        [.models[] | select(.visibility == "list") | .slug
+         | capture("^gpt-(?<version>[0-9]+(?:\\.[0-9]+)*)-" + $family + "$")
+           as $match
+         | {slug: ., version: ($match.version | split(".") | map(tonumber))}]
+        | max_by(.version) | .slug
+      ')" || die "cannot resolve Codex model alias $family — pass a full model ID"
+      ;;
+  esac
+  [ -z "$effort" ] || launch_args+=(-c "model_reasoning_effort=$effort")
+else
+  [ -z "$effort" ] || launch_args+=(--effort "$effort")
+fi
+[ -z "$model" ] || launch_args=(--model "$model" "${launch_args[@]}")
+
 if [ "$#" -eq 0 ]; then
   cd "$gaem" || die "cannot cd to $gaem"
-  exec "$launcher"
+  exec "$launcher" "${launch_args[@]}"
 fi
 
 issue="$1"
@@ -87,6 +136,6 @@ if [ "$launcher" = codex ]; then
   # the main checkout. Keep the issue worktree primary while permitting those
   # two repository-required seams.
   printf 'start-dev: Codex session name: /rename %s\n' "$session_name" >&2
-  exec "$launcher" --add-dir "$gaem" "$@"
+  exec "$launcher" "${launch_args[@]}" --add-dir "$gaem" "$@"
 fi
-exec "$launcher" --name "$session_name" "$@"
+exec "$launcher" "${launch_args[@]}" --name "$session_name" "$@"
