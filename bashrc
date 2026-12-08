@@ -88,12 +88,20 @@ fi
 # from [env] and [shell_alias] (config in ~/dot-files/config/mise). Every
 # machine activates it, including remote-work with its minimal tool set.
 if command -v mise &>/dev/null; then
-  # activate applies the tool PATH, env, and aliases right away and again from
-  # a prompt hook, and puts the shims behind it as the fallback for anything
-  # that does not source this file: a git hook inherits PATH from whatever
-  # shell ran git. Needed by gaem, whose mise.toml pins gh and jq for scripts
-  # that run non-interactively.
-  eval "$(mise activate bash)"
+  if [[ $- == *i* ]] || ! shopt -q login_shell; then
+    # activate applies the tool PATH, env, and aliases right away and again
+    # from a prompt hook, and puts the shims behind it as the fallback for
+    # anything that does not source this file: a git hook inherits PATH from
+    # whatever shell ran git. Needed by gaem, whose mise.toml pins gh and jq
+    # for scripts that run non-interactively.
+    eval "$(mise activate bash)"
+  else
+    # Non-interactive login shell: a display manager's session wrapper
+    # (plasma-login, SDDM, gnome-session) runs one, and the desktop copies its
+    # environment into the systemd user manager. Shims resolve the tool version
+    # per directory, so no GOROOT or tool path gets frozen in there.
+    eval "$(mise activate bash --shims)"
+  fi
 elif [[ $- == *i* ]]; then
   echo "mise not found, so its aliases and environment are missing. Run ~/dot-files/install.sh" >&2
 fi
