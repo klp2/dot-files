@@ -249,8 +249,11 @@ if [[ -n "$UPGRADE" ]]; then
 fi
 # Repos (tpm) too, so a failed clone or pull doesn't stop the rest. Bootstrap
 # only clones a missing repo; update also fast-forwards the existing ones.
+# The lab host's proxy blocks git to github.com, so the laptop pushes tpm there.
 echo "Updating bootstrap repos..."
-if [[ -n "$UPGRADE" ]]; then
+if [[ $envtype == 'lab-work' ]]; then
+  echo "Skipped on lab-work."
+elif [[ -n "$UPGRADE" ]]; then
   mise bootstrap repos update --yes || echo "WARNING: some bootstrap repos failed to update (see above)."
 else
   mise bootstrap repos apply --yes || echo "WARNING: some bootstrap repos failed to clone (see above)."

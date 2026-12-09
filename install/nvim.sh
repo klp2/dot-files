@@ -5,6 +5,13 @@
 
 set -eu -o pipefail
 
+# The lab host's proxy blocks git to github.com, so the laptop pushes plugins
+# there
+if [[ ${DOTFILES_ENVTYPE:-} == 'lab-work' ]]; then
+  echo "Skipping neovim plugin sync on lab-work."
+  exit 0
+fi
+
 # Run Lazy sync if nvim is available (install/update plugins); bootstrap has
 # already linked init.lua from base.toml
 if command -v nvim &>/dev/null; then
