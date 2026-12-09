@@ -15,3 +15,6 @@ disable_tools = [
   "conda:tig",
   "http:op",
 ]
+# Packages that declare agent skills (usage 7.5+) fetch them from
+# raw.githubusercontent.com, which has no mirror, and the install fails.
+skills.fetch = false
