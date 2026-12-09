@@ -189,3 +189,7 @@ variants = [{ profile = "local-personal" }]
 [dotfiles."~/bin/hdev"]
 source = "~/dot-files/bin/hdev"
 variants = [{ profile = "local-personal" }]
+
+[dotfiles."~/bin/push-lab"]
+source = "~/dot-files/bin/push-lab"
+variants = [{ profile = "local-work" }]

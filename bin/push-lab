@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# The GeoIP lab host's proxy blocks git to github.com, so it can't pull
+# dot-files or update neovim and tmux plugins itself. This pushes the laptop's
+# copies there, then runs install.sh on it.
+
+set -eu -o pipefail
+
+host=mm-sulu-dev
+
+# The lab checkout needs receive.denyCurrentBranch=updateInstead
+git -C ~/dot-files push "$host:dot-files" main
+
+rsync -az --delete ~/.local/share/nvim/lazy/ "$host:.local/share/nvim/lazy/"
+rsync -az ~/.config/nvim/lazy-lock.json "$host:.config/nvim/"
+# -L, because the query directories link to absolute laptop paths
+rsync -azL --delete ~/.local/share/nvim/site/ "$host:.local/share/nvim/site/"
+rsync -az --delete ~/.tmux/plugins/ "$host:.tmux/plugins/"
+
+# A login shell sets the proxy variables that install.sh needs
+ssh -t "$host" 'bash -lc "cd ~/dot-files && ./install.sh"'

@@ -23,7 +23,7 @@ This symlinks configs to home directory, installs mise and its tools and package
   - `~/.local-personal` → personal desktop (e.g., Bazzite/KDE), enables SSH agent, mise, xcape, vim
   - `~/.remote-work` → work server, minimal config (no brew, no modern CLI tools; mise links the dotfiles, sets base.toml's env and aliases, and installs node, linearis, and Globalping CLI)
   - `~/.remote-personal` → personal server, full tooling (mise, neovim, starship) but no vim, xcape, or gpgconf
-  - `~/.lab-work` → the GeoIP lab build host: the devcontainer-work tool set minus the tools its proxy can't download (`mise.lab-work.toml`)
+  - `~/.lab-work` → the GeoIP lab build host: the devcontainer-work tool set minus the tools its proxy can't download (`mise.lab-work.toml`). Its proxy blocks git to github.com, so `bin/push-lab` on the laptop pushes dot-files and the neovim and tmux plugins there, then runs install.sh
 - Heuristic detection when no marker exists (graphical session → local, hostname contains "maxmind" → work)
 - `install.sh` auto-creates marker file on first run with diagnostic output
 - Work vs personal distinguished by hostname containing "maxmind"
