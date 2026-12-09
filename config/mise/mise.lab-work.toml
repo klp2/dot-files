@@ -4,6 +4,9 @@
 # sigstore check), tokei (built with rust), conda (conda-forge), and op
 # (1Password's CDN). The OS provides htop, patch, and tig, and 1Password stays
 # on the laptop.
+#
+# Never delete ~/.config/mise/mise.lock on that host. `mise upgrade` still
+# resolves a disabled tool that has no lockfile entry, and that fails there.
 
 [settings]
 disable_tools = [
