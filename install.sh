@@ -70,8 +70,8 @@ source "$SELF_PATH"/bash_common.sh
 envtype=$DOTFILES_ENVTYPE
 
 # Create marker file if none exists
-if [[ ! -e "$HOME/.devcontainer-work" && ! -e "$HOME/.local-work" && ! -e "$HOME/.local-personal" &&
-  ! -e "$HOME/.remote-work" && ! -e "$HOME/.remote-personal" ]]; then
+if [[ ! -e "$HOME/.lab-work" && ! -e "$HOME/.devcontainer-work" && ! -e "$HOME/.local-work" &&
+  ! -e "$HOME/.local-personal" && ! -e "$HOME/.remote-work" && ! -e "$HOME/.remote-personal" ]]; then
   echo ""
   echo "=== Environment Detection ==="
   echo "No marker file found (~/.local-work, ~/.local-personal, etc.)"

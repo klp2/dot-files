@@ -41,7 +41,9 @@ _detect_envtype_heuristic() {
 }
 
 detect_envtype() {
-  if [[ -e "$HOME/.devcontainer-work" ]]; then
+  if [[ -e "$HOME/.lab-work" ]]; then
+    echo 'lab-work'
+  elif [[ -e "$HOME/.devcontainer-work" ]]; then
     echo 'devcontainer-work'
   elif [[ -e "$HOME/.local-work" ]]; then
     echo 'local-work'

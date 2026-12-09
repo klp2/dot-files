@@ -1,0 +1,17 @@
+# The GeoIP lab build host, on top of mise.work.toml. Its proxy reaches only
+# the Artifactory mirrors that /etc/mise/config.toml maps in, so these tools
+# can't install or upgrade there: rust (static.rust-lang.org), glow (aqua's
+# sigstore check), tokei (built with rust), conda (conda-forge), and op
+# (1Password's CDN). The OS provides htop, patch, and tig, and 1Password stays
+# on the laptop.
+
+[settings]
+disable_tools = [
+  "rust",
+  "glow",
+  "cargo:tokei",
+  "conda:htop",
+  "conda:patch",
+  "conda:tig",
+  "http:op",
+]

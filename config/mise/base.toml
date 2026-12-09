@@ -113,11 +113,20 @@ variants = [
   { profile = "local-personal" },
   { profile = "remote-personal" },
   { profile = "devcontainer-work" },
+  { profile = "lab-work" },
 ]
 
 [dotfiles."~/.config/mise/conf.d/20-work.toml"]
 source = "~/dot-files/config/mise/mise.work.toml"
-variants = [{ profile = "local-work" }, { profile = "devcontainer-work" }]
+variants = [
+  { profile = "local-work" },
+  { profile = "devcontainer-work" },
+  { profile = "lab-work" },
+]
+
+[dotfiles."~/.config/mise/conf.d/30-lab-work.toml"]
+source = "~/dot-files/config/mise/mise.lab-work.toml"
+variants = [{ profile = "lab-work" }]
 
 [dotfiles."~/.config/mise/conf.d/20-remote-work.toml"]
 source = "~/dot-files/config/mise/mise.remote-work.toml"

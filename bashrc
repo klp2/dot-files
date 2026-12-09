@@ -15,7 +15,7 @@ hostname=${DOTFILES_HOSTNAME:-$(hostname)}
 envtype=${DOTFILES_ENVTYPE:-remote-work}
 
 # Fix missing terminfo in containers (e.g. alacritty not in container's terminfo db)
-if [[ $envtype == 'devcontainer-work' ]] && ! infocmp "$TERM" &>/dev/null; then
+if [[ $envtype == 'devcontainer-work' || $envtype == 'lab-work' ]] && ! infocmp "$TERM" &>/dev/null; then
   export TERM=xterm-256color
 fi
 # COLORTERM is not forwarded over the devpod ssh hop
